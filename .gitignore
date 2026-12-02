@@ -1,0 +1,3 @@
+wpcache/
+*.jpg
+__pycache__/
