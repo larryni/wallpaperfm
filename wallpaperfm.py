@@ -7,7 +7,7 @@
 Wallpaperfm.py generates desktop wallpapers from your last.fm music profile.
 
 Originally by Koant (http://www.last.fm/user/Koant), 2008-2010, GPL.
-Ported to Python 3, Pillow and the last.fm API 2.0.
+Ported to Python 3, Pillow and the last.fm API 2.0. Distributed under the GPL v3, see LICENSE.
 
 Requirements:
   . Python 3 and Pillow (pip install Pillow), or just run it with `uv run wallpaperfm.py ...`
@@ -63,7 +63,7 @@ def fail(*lines):
 EPILOG = """Quick examples
 --------------
   wallpaperfm.py -m tile -u your_lastfm_username     all your favorite albums tiled up in a random order.
-  wallpaperfm.py -m glass -u your_lastfm_username    a small random collection of albums, with a glassy effect.
+  wallpaperfm.py -m glass -u your_lastfm_username    your top albums in a row, with a glassy reflection.
   wallpaperfm.py -m collage -u your_lastfm_username  a random collage of your favorite albums.
 
 Mode-specific switches
@@ -217,7 +217,8 @@ def getAlbumCovers(Username='Koant', ApiKey='', Past='overall', cache='wpcache',
                     answer = {}
                 if 'error' in answer:
                     fail("last.fm answered: " + str(answer.get('message', answer['error'])),
-                         "Check your username and API key.")
+                         "Check your username and API key. Since December 2026, last.fm only answers",
+                         "keys whose owner has a Pro subscription (scrobbling aside).")
             print('#' * 20)
             print("I couldn't download the profile (" + str(err) + ").")
             print("Falling back on the local copy, if there is one.")
@@ -234,7 +235,8 @@ def getAlbumCovers(Username='Koant', ApiKey='', Past='overall', cache='wpcache',
         fail("Error while reading your profile. There is no usable copy of it in the cache.")
     if 'error' in charts:
         fail("last.fm answered: " + str(charts.get('message', charts['error'])),
-             "Check your username and API key.")
+             "Check your username and API key. Since December 2026, last.fm only answers",
+             "keys whose owner has a Pro subscription (scrobbling aside).")
 
     albums = charts.get('topalbums', {}).get('album', [])
     if isinstance(albums, dict):  # a single album isn't wrapped in a list
