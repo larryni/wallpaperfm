@@ -67,7 +67,7 @@ EPILOG = """Quick examples
   wallpaperfm.py -m collage -u your_lastfm_username  a random collage of your favorite albums.
 
 Mode-specific switches
-  tile:    -a AlbumSize [130], -s Interspace [5]
+  tile:    -a AlbumSize [130], -s Interspace [5], -w Sort
   glass:   -n AlbumNumber [7], -d EndPoint [75], -r Offset [40]
   collage: -a AlbumSize [250], -o AlbumOpacity [90], -n AlbumNumber [50],
            -g GradientSize [15], -p Passes [4]
@@ -110,6 +110,8 @@ def getParameters(argv=None):
     s = p.add_argument_group('mode-specific switches')
     s.add_argument('-a', '--AlbumSize', type=int, help='size of the albums, in pixels (tile [130], collage [250]).')
     s.add_argument('-s', '--Interspace', type=int, default=5, help='[5] space between tiles, in pixels (tile).')
+    s.add_argument('-w', '--Sort', action='store_true',
+                   help='lay the albums out by popularity, most played at the top left, instead of shuffling them (tile).')
     s.add_argument('-n', '--AlbumNumber', type=int, help='number of albums to show (glass [7], collage [50]).')
     s.add_argument('-d', '--EndPoint', type=int, default=75,
                    help='[75] where the reflection ends, in %% of the album size (glass).')
@@ -129,7 +131,7 @@ def getParameters(argv=None):
                'ExcludedList': excluded, 'Limit': 50, 'Local': a.Local}
     Common = {'ImageSize': a.ImageSize, 'CanvasSize': a.CanvasSize or a.ImageSize,
               'FinalOpacity': a.FinalOpacity}
-    Tile = dict(Common, AlbumSize=a.AlbumSize or 130, Interspace=a.Interspace)
+    Tile = dict(Common, AlbumSize=a.AlbumSize or 130, Interspace=a.Interspace, Sort=a.Sort)
     Glass = dict(Common, AlbumNumber=a.AlbumNumber or 7, Offset=a.Offset, EndPoint=a.EndPoint)
     Collage = dict(Common, AlbumSize=a.AlbumSize or 250, AlbumNumber=a.AlbumNumber or 50,
                    AlbumOpacity=a.AlbumOpacity, GradientSize=a.GradientSize, Passes=a.Passes)
@@ -282,8 +284,9 @@ def darken(image, FinalOpacity):
 ##############################
 ## Tile
 ##############################
-def Tile(Profile, ImageSize=(1280, 1024), CanvasSize=(1280, 1024), AlbumSize=130, FinalOpacity=30, Interspace=5):
-    """ produce a tiling of albums covers """
+def Tile(Profile, ImageSize=(1280, 1024), CanvasSize=(1280, 1024), AlbumSize=130, FinalOpacity=30, Interspace=5,
+         Sort=False):
+    """ produce a tiling of albums covers, shuffled or by popularity (Sort) """
     imagex, imagey = ImageSize
     canvasx, canvasy = CanvasSize
 
@@ -312,8 +315,9 @@ def Tile(Profile, ImageSize=(1280, 1024), CanvasSize=(1280, 1024), AlbumSize=130
         for i in range(0, nx):
             posx = posx + Interspace + AlbumSize
             if len(filelist2) == 0:  # better than random.choice() (minimises risk of doubles and goes through the whole list)
-                filelist2 = list(filelist)
-                random.shuffle(filelist2)
+                filelist2 = list(filelist)  # least played first, so pop() takes the most played
+                if not Sort:
+                    random.shuffle(filelist2)
             imfile = filelist2.pop()
             if imfile not in covers:
                 covers[imfile] = openCover(imfile, AlbumSize)
