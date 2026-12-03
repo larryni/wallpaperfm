@@ -1,3 +1,7 @@
 wpcache/
 *.jpg
 __pycache__/
+
+# Local Claude Code notes (kept out of the public repo)
+CLAUDE.md
+STATUS.md
