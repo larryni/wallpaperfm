@@ -5,3 +5,7 @@ __pycache__/
 # Local Claude Code notes (kept out of the public repo)
 CLAUDE.md
 STATUS.md
+
+# Secrets (e.g. LASTFM_API_KEY): never commit
+.env
+.env.*
